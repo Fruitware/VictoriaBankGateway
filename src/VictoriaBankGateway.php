@@ -18,6 +18,9 @@ class VictoriaBankGateway
     const TRX_TYPE_COMPLETION    = 21;
     const TRX_TYPE_REVERSAL      = 24;
 
+    const P_SIGN_HASH_ALGO_MD5    = 'md5';
+    const P_SIGN_HASH_ALGO_SHA256 = 'sha256';
+
     /**
      * @var bool
      */
@@ -383,10 +386,11 @@ class VictoriaBankGateway
      * @param        $privateKeyPath
      * @param        $bankPublicKeyPath
      * @param string $privateKeyPass
+     * @param string $pSignHashAlgo P_SIGN_HASH_ALGO_MD5 or P_SIGN_HASH_ALGO_SHA256
      *
      * @return $this
      */
-    public function setSecurityOptions($signatureFirst, $signaturePrefix, $signaturePadding, $publicKeyPath, $privateKeyPath, $bankPublicKeyPath, $privateKeyPass='')
+    public function setSecurityOptions($signatureFirst, $signaturePrefix, $signaturePadding, $publicKeyPath, $privateKeyPath, $bankPublicKeyPath, $privateKeyPass='', $pSignHashAlgo=self::P_SIGN_HASH_ALGO_MD5)
     {
         #Request security options
         VictoriaBank\Request::$signatureFirst   = $signatureFirst;
@@ -395,9 +399,11 @@ class VictoriaBankGateway
         VictoriaBank\Request::$publicKeyPath    = $publicKeyPath;
         VictoriaBank\Request::$privateKeyPath   = $privateKeyPath;
         VictoriaBank\Request::$privateKeyPass   = $privateKeyPass;
+        VictoriaBank\Request::$pSignHashAlgo    = $pSignHashAlgo;
         #Response security options
         VictoriaBank\Response::$signaturePrefix   = $signaturePrefix;
         VictoriaBank\Response::$bankPublicKeyPath = $bankPublicKeyPath;
+        VictoriaBank\Response::$pSignHashAlgo     = $pSignHashAlgo;
 
         return $this;
     }

@@ -22,6 +22,13 @@ abstract class Response implements ResponseInterface
     static public $signaturePrefix;
 
     /**
+     * P_SIGN hash alorithm
+     * Provided by VictoriaBank
+     * @var string
+     */
+    static public $pSignHashAlgo;
+
+    /**
      * @var array
      */
     protected $_responseFields = [
@@ -139,7 +146,7 @@ abstract class Response implements ResponseInterface
                 $mac .= $value;
             }
         }
-        $macHash      = strtoupper(md5($mac));
+        $macHash      = strtoupper(hash(self::$pSignHashAlgo, $mac));
         $pSign        = $this->_responseFields[self::P_SIGN];
         $encryptedBin = hex2bin($pSign);
         if (!file_exists(self::$bankPublicKeyPath) || !$rsaKey = file_get_contents(self::$bankPublicKeyPath)) {
@@ -158,7 +165,7 @@ abstract class Response implements ResponseInterface
         $decrypted     = strtoupper(bin2hex($decryptedBin));
         $decryptedHash = str_replace(self::$signaturePrefix, '', $decrypted);
 
-        return $decryptedHash == $macHash;
+        return hash_equals($macHash, $decryptedHash);
     }
 
     /**
