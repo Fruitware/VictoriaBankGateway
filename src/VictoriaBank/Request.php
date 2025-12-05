@@ -206,9 +206,16 @@ abstract class Request implements RequestInterface
             $mac .= strlen($filed).$filed;
         }
 
-        $signature = self::$pSignHashAlgo === VictoriaBankGateway::P_SIGN_HASH_ALGO_SHA256
-            ? self::_createSignatureSHA256($mac, $rsaKey)
-            : self::_createSignatureMD5($mac, $rsaKey);
+        switch(self::$pSignHashAlgo) {
+            case VictoriaBankGateway::P_SIGN_HASH_ALGO_SHA256:
+                $signature = self::_createSignatureSHA256($mac, $rsaKey);
+                break;
+            case VictoriaBankGateway::P_SIGN_HASH_ALGO_MD5:
+                $signature = self::_createSignatureMD5($mac, $rsaKey);
+                break;
+            default:
+                throw new Exception('Failed to generate transaction signature: Unknown P_SIGN hashing algorithm');
+        }
 
         $pSign = strtoupper(bin2hex($signature));
         return $pSign;
@@ -219,6 +226,7 @@ abstract class Request implements RequestInterface
      * @param string $rsaKey
      *
      * @return string
+     * @throws Exception
      */
     private static function _createSignatureMD5($mac, $rsaKey)
     {
