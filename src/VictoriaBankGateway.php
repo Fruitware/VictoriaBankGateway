@@ -126,11 +126,11 @@ class VictoriaBankGateway
         $signatureFirst    = getenv('VICTORIA_BANK_SECURITY_SIGNATURE_FIRST');
         $signaturePrefix   = getenv('VICTORIA_BANK_SECURITY_SIGNATURE_PREFIX');
         $signaturePadding  = getenv('VICTORIA_BANK_SECURITY_SIGNATURE_PADDING');
+        $pSignHashAlgo     = getenv('VICTORIA_BANK_SECURITY_SIGNATURE_HASH_ALGORITHM');
         $publicKeyPath     = $certDir.'/'.getenv('VICTORIA_BANK_MERCHANT_PUBLIC_KEY');
         $privateKeyPath    = $certDir.'/'.getenv('VICTORIA_BANK_MERCHANT_PRIVATE_KEY');
         $bankPublicKeyPath = $certDir.'/'.getenv('VICTORIA_BANK_MERCHANT_BANK_PUBLIC_KEY');
-        $this
-            ->setSecurityOptions($signatureFirst, $signaturePrefix, $signaturePadding, $publicKeyPath, $privateKeyPath, $bankPublicKeyPath);
+        $this->setSecurityOptions($signatureFirst, $signaturePrefix, $signaturePadding, $publicKeyPath, $privateKeyPath, $bankPublicKeyPath, $pSignHashAlgo);
 
         return $this;
     }
