@@ -26,7 +26,7 @@ abstract class Response implements ResponseInterface
      * Provided by VictoriaBank
      * @var string
      */
-    static public $pSignHashAlgo;
+    static public $pSignHashAlgo = VictoriaBankGateway::P_SIGN_HASH_ALGO_MD5;
 
     /**
      * @var array

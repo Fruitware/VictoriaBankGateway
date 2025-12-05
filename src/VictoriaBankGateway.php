@@ -392,6 +392,8 @@ class VictoriaBankGateway
      */
     public function setSecurityOptions($signatureFirst, $signaturePrefix, $signaturePadding, $publicKeyPath, $privateKeyPath, $bankPublicKeyPath, $privateKeyPass='', $pSignHashAlgo=self::P_SIGN_HASH_ALGO_MD5)
     {
+        $pSignHashAlgo = isset($pSignHashAlgo) ? $pSignHashAlgo : self::P_SIGN_HASH_ALGO_MD5;
+
         #Request security options
         VictoriaBank\Request::$signatureFirst   = $signatureFirst;
         VictoriaBank\Request::$signaturePrefix  = $signaturePrefix;

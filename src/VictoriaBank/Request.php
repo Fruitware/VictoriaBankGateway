@@ -52,7 +52,7 @@ abstract class Request implements RequestInterface
      * Provided by VictoriaBank
      * @var string
      */
-    static public $pSignHashAlgo;
+    static public $pSignHashAlgo = VictoriaBankGateway::P_SIGN_HASH_ALGO_MD5;
 
     /**
      * @var bool
