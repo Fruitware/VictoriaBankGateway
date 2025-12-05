@@ -22,7 +22,7 @@ abstract class Response implements ResponseInterface
     static public $signaturePrefix;
 
     /**
-     * P_SIGN hash alorithm
+     * P_SIGN hash algorithm
      * Provided by VictoriaBank
      * @var string
      */

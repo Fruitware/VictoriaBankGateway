@@ -48,7 +48,7 @@ abstract class Request implements RequestInterface
     static public $privateKeyPass;
 
     /**
-     * P_SIGN hash alorithm
+     * P_SIGN hash algorithm
      * Provided by VictoriaBank
      * @var string
      */
