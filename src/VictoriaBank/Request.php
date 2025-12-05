@@ -202,14 +202,32 @@ abstract class Request implements RequestInterface
             'TRTYPE' => $trType,
             'AMOUNT' => VictoriaBankGateway::normalizeAmount($amount),
         ];
-        if (!$rsaKeyResource = openssl_get_privatekey($rsaKey, self::$privateKeyPass)) {
-            die ('Failed get private key');
-        }
-        $rsaKeyDetails = openssl_pkey_get_details($rsaKeyResource);
-        $rsaKeyLength  = $rsaKeyDetails['bits'] / 8;
         foreach ($data as $Id => $filed) {
             $mac .= strlen($filed).$filed;
         }
+
+        $signature = self::$pSignHashAlgo === VictoriaBankGateway::P_SIGN_HASH_ALGO_SHA256
+            ? self::_createSignatureSHA256($mac, $rsaKey)
+            : self::_createSignatureMD5($mac, $rsaKey);
+
+        $pSign = strtoupper(bin2hex($signature));
+        return $pSign;
+    }
+
+    /**
+     * @param string $mac
+     * @param string $rsaKey
+     *
+     * @return string
+     */
+    private static function _createSignatureMD5($mac, $rsaKey)
+    {
+        if (!$rsaKeyResource = openssl_get_privatekey($rsaKey, self::$privateKeyPass)) {
+            throw new Exception('Failed to generate request signature: Private key not accessible or incorrect private key passphrase');
+        }
+        $rsaKeyDetails = openssl_pkey_get_details($rsaKeyResource);
+        $rsaKeyLength  = $rsaKeyDetails['bits'] / 8;
+
         $first   = static::$signatureFirst;
         $prefix  = static::$signaturePadding.static::$signaturePrefix;
         $md5Hash = md5($mac);
@@ -221,13 +239,27 @@ abstract class Request implements RequestInterface
         $data .= $prefix.$md5Hash;
         $bin  = pack("H*", $data);
         if (!openssl_private_encrypt($bin, $encryptedBin, $rsaKey, OPENSSL_NO_PADDING)) {
+            $errorMsg = '';
             while ($msg = openssl_error_string()) {
-                echo $msg."<br />\n";
+                $errorMsg .= $msg."<br />\n";
             }
-            die ('Failed encrypt');
+            throw new Exception('Failed encrypt request signature: '.$errorMsg);
         }
-        $pSign = bin2hex($encryptedBin);
 
-        return strtoupper($pSign);
+        return $encryptedBin;
+    }
+
+    /**
+     * @param string $mac
+     * @param string $rsaKey
+     *
+     * @return string
+     */
+    private static function _createSignatureSHA256($mac, $rsaKey)
+    {
+        openssl_sign($mac, $signature, $rsaKey, OPENSSL_ALGO_SHA256);
+        //openssl_free_key($pkeyid);
+
+        return $signature;
     }
 }
